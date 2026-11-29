@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6b3fd4"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<title>Pip Pop Mobile</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f4f0ff;color:#241a3d}
+header{background:linear-gradient(135deg,#6b3fd4,#e04fa0);color:#fff;padding:14px 16px;font-weight:800;font-size:20px}
+header small{display:block;font-weight:400;opacity:.9;font-size:12px}
+nav{display:flex;position:sticky;top:0;background:#fff;z-index:5;box-shadow:0 2px 6px #0002}nav button{flex:1;padding:12px 4px;border:0;background:none;font-weight:700;font-size:13px;color:#6a5a8a}nav button.on{color:#6b3fd4;border-bottom:3px solid #6b3fd4}
+section{padding:14px;max-width:760px;margin:auto}h3{margin:16px 0 6px}label{display:block;font-size:13px;font-weight:700;margin:10px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #c9bde6;border-radius:10px;font-size:15px;background:#fff}input[type=color]{padding:2px;height:42px}input[type=checkbox]{width:auto}
+textarea{min-height:170px}button.b{padding:12px 14px;border:0;border-radius:12px;background:#6b3fd4;color:#fff;font-weight:700;font-size:15px;margin:4px 4px 4px 0}button.b.g{background:#e8e0fa;color:#4a2fa0}button.b.r{background:#d64561}
+.row{display:flex;gap:8px}.row>*{flex:1}.note{font-size:12px;color:#6a5a8a}
+#lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.card{background:#fff;border:2px solid transparent;border-radius:12px;padding:4px;text-align:center;font-weight:700}.card.sel{border-color:#6b3fd4}.card canvas{width:100%;border-radius:8px}
+.cc{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:6px;margin:6px 0}.cc canvas{width:60px}.cc input{width:110px;padding:6px}.cc button{border:0;background:#f3d6dc;border-radius:8px;padding:6px 10px}
+#cv{width:100%;border-radius:12px;background:#000;max-height:60vh;object-fit:contain}#prev{width:100%;max-width:300px;display:block;margin:auto;border-radius:12px}
+video{width:100%;border-radius:12px;margin-top:8px}#tapbox{position:fixed;inset:0;background:#241a3dee;color:#fff;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#tapbox[hidden]{display:none}#tapbtn{width:80vw;height:30vh;font-size:28px;border-radius:24px;border:0;background:#ffd84a;font-weight:900}#tapline{font-size:22px;margin:16px 0;min-height:60px}
+progress{width:100%}[hidden]{display:none!important}
+</style></head><body>
+<header>🦆 Pip Pop Mobile<small>Video lagu anak animasi, dibuat langsung di HP (tanpa PC & tanpa internet)</small></header>
+<nav><button class="on" data-t="s_song">1 Lagu</button><button data-t="s_char">2 Karakter</button><button data-t="s_look">3 Tampilan</button><button data-t="s_out">4 Video</button></nav>
+
+<section id="s_song">
+ <h3>Lagu</h3><p class="note">Pilih file lagu (mp3/m4a/wav) dari HP. Lagu bisa dibuat dengan KidsSongAI di PC atau layanan pembuat lagu mana pun.</p>
+ <input type="file" id="audio" accept="audio/*"><p id="audioinfo" class="note">Belum ada lagu.</p>
+ <button class="b g" id="demo">🎵 Pakai lagu demo (untuk mencoba)</button>
+ <label>Tempo (BPM) - terdeteksi otomatis, boleh diubah</label><input type="number" id="bpm" value="110" min="60" max="180">
+ <h3>Lirik</h3><p class="note">Satu baris per kalimat. Tulis [chorus] sebelum bagian refrain; baris yang berulang otomatis dianggap refrain (semua karakter menari).</p>
+ <textarea id="lyrics" placeholder="[verse]&#10;One little duck goes out to play&#10;..."></textarea>
+ <button class="b" id="autosync">Waktu otomatis</button><button class="b g" id="tapsync">Sinkron ketuk (lebih pas)</button>
+ <p id="syncinfo" class="note"></p>
+</section>
+
+<section id="s_char" hidden>
+ <h3>Pemeran</h3><p id="castinfo" class="note"></p><div id="cast"></div>
+ <p class="note">Isi kata yang tampil besar saat disebut di lirik:</p>
+ <button class="b g" data-w="num">Angka EN</button><button class="b g" data-w="numid">Angka ID</button><button class="b g" data-w="col">Warna EN</button><button class="b g" data-w="colid">Warna ID</button><button class="b g" data-w="none">Kosongkan</button>
+ <h3>Pustaka karakter</h3><div id="lib"></div>
+ <div class="row" style="margin-top:8px"><button class="b" id="b_mom">Jadikan induk</button><button class="b" id="b_kid">Tambah sebagai anak</button></div>
+ <h3>Edit / buat karakter</h3><canvas id="prev" width="300" height="340"></canvas>
+ <div class="row"><div><label>Spesies</label><select id="e_sp"></select></div><div><label>Nama</label><input id="e_name"></div></div>
+ <div class="row"><div><label>Warna utama</label><input type="color" id="e_c1"></div><div><label>Warna aksen</label><input type="color" id="e_c2"></div><div><label>Warna mata</label><input type="color" id="e_eye"></div></div>
+ <div class="row"><div><label>Aksesori</label><select id="e_acc"></select></div><div><label>Warna aksesori</label><input type="color" id="e_ac"></div></div>
+ <div class="row"><div><label>Pola</label><select id="e_pat"></select></div><div><label>&nbsp;</label><label><input type="checkbox" id="e_tt"> dua warna (panda)</label></div></div>
+ <button class="b" id="b_save">Simpan perubahan</button><button class="b g" id="b_new">Simpan sebagai baru</button><button class="b g" id="b_rand">🎲 Acak karakter</button><button class="b r" id="b_del">Hapus</button>
+</section>
+
+<section id="s_look" hidden>
+ <h3>Tampilan video</h3>
+ <label>Judul (tampil di awal)</label><input id="o_title"><label>Nama channel</label><input id="o_channel"><label>Teks penutup ({channel} = nama channel)</label><input id="o_outro">
+ <div class="row"><div><label>Suasana</label><select id="o_tod"><option value="day">Siang</option><option value="sunset">Sore</option><option value="night">Malam</option></select></div>
+ <div><label>Bentuk</label><select id="o_fmt"><option value="land">Lebar 16:9 (YouTube)</option><option value="port">Tegak 9:16 (Shorts)</option></select></div></div>
+ <label>Kualitas</label><select id="o_q"><option value="sd">540p (HP lambat)</option><option value="hd">720p (disarankan)</option><option value="fhd">1080p (HP kuat)</option></select>
+</section>
+
+<section id="s_out" hidden>
+ <h3>Pratinjau dan ekspor</h3><canvas id="cv" width="1280" height="720"></canvas><input type="range" id="seek" min="0" max="1000" value="0" disabled>
+ <button class="b" id="b_play">▶ Putar pratinjau</button><button class="b g" id="b_stop">⏹</button><button class="b" id="b_export" style="background:#e04fa0">🎬 Buat video</button>
+ <p class="note">Membuat video berjalan real-time: lagu 2 menit = ±2 menit. Biarkan layar menyala dan jangan pindah aplikasi.</p>
+ <div id="exportbox" hidden><progress id="expprog" value="0" max="100"></progress><p id="expmsg" class="note"></p><button class="b r" id="expcancel">Batalkan</button></div>
+ <div id="result" hidden><video id="outvideo" controls playsinline></video><a id="dl" class="b" style="display:block;text-align:center;text-decoration:none">Simpan</a><button class="b g" id="share">Bagikan…</button><p id="resnote" class="note"></p></div>
+</section>
+<script src="chars.js"></script><script src="scene.js"></script><script src="app.js"></script>
+</body></html>
